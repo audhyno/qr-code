@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pembuat QR code</title>
+<meta name="claude:search" content="Pembuat QR code gratis di browser. Pengguna membuat QR untuk link atau teks, login Wi-Fi, atau chat WhatsApp, memilih warna, tingkat koreksi dan teks keterangan, lalu mengunduh PNG atau menyalin gambarnya. Kartu QR putih besar di atas panel biru elektrik. Disebut juga QR generator, QR Wi-Fi atau QR WhatsApp.">
+<meta name="description" content="Buat QR code untuk link, Wi-Fi atau WhatsApp. Gratis, tanpa daftar, langsung di browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0f14);--ink:light-dark(#0b0b0f,#eef1f7);--panel:light-dark(#f1f3f8,#171a22);--line:light-dark(#d9dde8,#2a2f3b);--mute:light-dark(#555b6b,#a3aabb);--field:light-dark(#fff,#0d0f14);--blue:#2251ff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Space Grotesk",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1240px;margin:auto;padding-inline:max(5vw,16px)}
+header{padding-block:clamp(24px,4vw,44px) 22px}
+h1{font-size:clamp(36px,5.5vw,56px);line-height:1.02;margin:0;letter-spacing:-.02em}
+.sub{margin:10px 0 0;font-size:18px;color:var(--mute);max-width:54ch}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start;padding-bottom:56px}
+@media(max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
+.ctrl{display:grid;gap:18px}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;background:var(--panel);padding:4px;border-radius:12px}
+.tabs button{flex:1 1 auto;min-height:44px;border:0;border-radius:9px;background:none;font-weight:500;cursor:pointer;padding:0 14px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:12px}
+fieldset[hidden]{display:none}
+legend{font-weight:700;font-size:20px;margin-bottom:10px;padding:0}
+label{display:grid;gap:5px;font-size:14px;font-weight:500}
+input,select,textarea{min-height:44px;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--field);width:100%}
+textarea{resize:vertical;min-height:92px}
+input[type=color]{padding:4px;height:44px;cursor:pointer}
+.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}
+.cek{display:flex;align-items:center;gap:10px;min-height:44px}
+.cek input{width:22px;height:22px;min-height:0;accent-color:var(--blue)}
+.hint{font-size:13px;color:var(--mute);margin:0}
+.warn{font-size:14px;font-weight:500;color:#c42b2b;margin:0}
+.stage{background:var(--blue);border-radius:22px;padding:clamp(20px,4vw,40px);display:grid;justify-items:center;gap:18px;color:#fff}
+@media(min-width:881px){.stage{position:sticky;top:20px}}
+.kartu{background:#fff;color:#0b0b0f;border-radius:18px;padding:clamp(16px,3vw,26px);width:min(100%,380px);box-shadow:0 18px 40px #00000040;display:grid;justify-items:center;gap:10px}
+#qr{width:100%;height:auto;image-rendering:pixelated;display:block;border-radius:6px}
+#cap{font-weight:700;font-size:20px;text-align:center;line-height:1.2;overflow-wrap:anywhere}
+#cap:empty{display:none}
+.err{color:#c42b2b;font-weight:500;text-align:center;padding:40px 8px}
+.aksi{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:min(100%,380px)}
+.aksi button{flex:1 1 150px;min-height:48px;border-radius:12px;font-weight:700;cursor:pointer;border:2px solid #fff;background:#fff;color:var(--blue)}
+.aksi button.ghost{background:transparent;color:#fff}
+.isi{font-size:13px;opacity:.9;margin:0;text-align:center;overflow-wrap:anywhere;max-width:380px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0b0b0f;color:#fff;padding:12px 18px;border-radius:12px;box-shadow:0 8px 24px #0005;width:max-content;max-width:calc(100% - 32px);z-index:5}
+.toast[hidden]{display:none}
+footer{padding:0 0 32px;font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <h1>Pembuat QR code</h1>
+  <p class="sub">Bikin QR untuk link, Wi-Fi atau WhatsApp. Semua diproses di browser kamu, tidak ada data yang dikirim ke server.</p>
+</header>
+
+<main class="wrap grid">
+  <form class="ctrl" id="f" autocomplete="off">
+    <div class="tabs" role="tablist" aria-label="Jenis QR">
+      <button type="button" role="tab" data-t="link" aria-selected="true">Link atau teks</button>
+      <button type="button" role="tab" data-t="wifi" aria-selected="false">Wi-Fi</button>
+      <button type="button" role="tab" data-t="wa" aria-selected="false">WhatsApp</button>
+    </div>
+
+    <fieldset data-t="link">
+      <label>Link atau teks<textarea id="teks" maxlength="1200">https://github.com</textarea></label>
+      <p class="hint">Bisa link website, link Google Form, nomor rekening, atau teks bebas.</p>
+    </fieldset>
+
+    <fieldset data-t="wifi" hidden>
+      <div class="row2">
+        <label>Nama Wi-Fi (SSID)<input id="ssid" maxlength="32" placeholder="Kafe Senja"></label>
+        <label>Password<input id="pass" maxlength="63" placeholder="kopisusu123"></label>
+      </div>
+      <div class="row2">
+        <label>Keamanan<select id="enc"><option value="WPA">WPA/WPA2/WPA3</option><option value="WEP">WEP</option><option value="nopass">Tanpa password</option></select></label>
+        <label class="cek"><input type="checkbox" id="hidden">Jaringan tersembunyi</label>
+      </div>
+      <p class="hint">Tamu tinggal scan pakai kamera HP, langsung tersambung tanpa mengetik password.</p>
+    </fieldset>
+
+    <fieldset data-t="wa" hidden>
+      <label>Nomor WhatsApp<input id="nomor" inputmode="tel" placeholder="0812 3456 7890"></label>
+      <label>Pesan awal (opsional)<textarea id="pesan" maxlength="500" placeholder="Halo, saya mau pesan..."></textarea></label>
+      <p class="hint">Nomor yang diawali 0 otomatis diubah ke format +62.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Tampilan</legend>
+      <div class="row2">
+        <label>Warna QR<input type="color" id="fg" value="#0b0b0f"></label>
+        <label>Warna latar<input type="color" id="bgc" value="#ffffff"></label>
+      </div>
+      <div class="row2">
+        <label>Tahan rusak<select id="ecl"><option value="L">Rendah (7%)</option><option value="M" selected>Sedang (15%)</option><option value="Q">Tinggi (25%)</option><option value="H">Maksimal (30%)</option></select></label>
+        <label>Ukuran unduhan<select id="size"><option value="512">512 px</option><option value="1024" selected>1024 px</option><option value="2048">2048 px (cetak)</option></select></label>
+      </div>
+      <label>Teks di bawah QR (opsional)<input id="caption" maxlength="40" value="Scan untuk membuka"></label>
+      <p class="warn" id="kontras" hidden></p>
+    </fieldset>
+  </form>
+
+  <section class="stage" aria-label="Hasil QR code">
+    <div class="kartu">
+      <canvas id="qr" width="512" height="512" role="img" aria-label="QR code"></canvas>
+      <div id="cap"></div>
+    </div>
+    <div class="aksi">
+      <button type="button" id="unduh">Unduh PNG</button>
+      <button type="button" class="ghost" id="salin">Salin gambar</button>
+    </div>
+    <p class="isi" id="isi"></p>
+  </section>
+</main>
+<footer class="wrap">Dibuat dengan HTML, CSS dan JavaScript. QR dibuat dengan pustaka qrcode-generator.</footer>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const KEY = 'qr-maker-v1';
+const ids = ['teks', 'ssid', 'pass', 'enc', 'hidden', 'nomor', 'pesan', 'fg', 'bgc', 'ecl', 'size', 'caption'];
+let tipe = 'link', tt;
+
+const toast = m => { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => { t.hidden = true; }, 3000); };
+const esc = s => s.replace(/([\\;,:"])/g, '\\$1');
+
+// Pulihkan isian terakhir
+try {
+  const s = JSON.parse(localStorage.getItem(KEY));
+  if (s) {
+    ids.forEach(id => { const el = $('#' + id); if (s[id] !== undefined) el.type === 'checkbox' ? (el.checked = s[id]) : (el.value = s[id]); });
+    if (['link', 'wifi', 'wa'].includes(s.tipe)) tipe = s.tipe;
+  }
+} catch (e) {}
+const simpan = () => {
+  const s = { tipe };
+  ids.forEach(id => { const el = $('#' + id); s[id] = el.type === 'checkbox' ? el.checked : el.value; });
+  try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+};
+
+function isiQR() {
+  if (tipe === 'wifi') {
+    const ssid = $('#ssid').value; if (!ssid) return '';
+    const enc = $('#enc').value;
+    return `WIFI:T:${enc};S:${esc(ssid)};${enc !== 'nopass' ? 'P:' + esc($('#pass').value) + ';' : ''}${$('#hidden').checked ? 'H:true;' : ''};`;
+  }
+  if (tipe === 'wa') {
+    let n = $('#nomor').value.replace(/\D/g, '');
+    if (!n) return '';
+    if (n.startsWith('0')) n = '62' + n.slice(1);
+    else if (n.startsWith('8')) n = '62' + n;
+    const p = $('#pesan').value.trim();
+    return `https://wa.me/${n}${p ? '?text=' + encodeURIComponent(p) : ''}`;
+  }
+  return $('#teks').value.trim();
+}
+
+const lum = hex => {
+  const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => (v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4));
+  return .2126 * c[0] + .7152 * c[1] + .0722 * c[2];
+};
+
+// Gambar QR ke canvas; dipakai untuk pratinjau dan unduhan
+function gambar(canvas, px, denganTeks) {
+  const data = isiQR();
+  if (!data) return { err: 'Isi dulu datanya di sebelah kiri.' };
+  if (typeof qrcode !== 'function') return { err: 'Pustaka QR gagal dimuat. Periksa koneksi internet lalu muat ulang.' };
+  let qr;
+  try {
+    qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
+    qr = qrcode(0, $('#ecl').value); qr.addData(data); qr.make();
+  } catch (e) { return { err: 'Teksnya terlalu panjang untuk satu QR. Coba pendekkan.' }; }
+  const n = qr.getModuleCount(), quiet = 4, cell = Math.floor(px / (n + quiet * 2)), size = cell * (n + quiet * 2);
+  const cap = denganTeks ? $('#caption').value.trim() : '';
+  const fs = Math.round(size * .06), capH = cap ? Math.round(fs * 2.2) : 0;
+  canvas.width = size; canvas.height = size + capH;
+  const g = canvas.getContext('2d');
+  g.fillStyle = $('#bgc').value; g.fillRect(0, 0, canvas.width, canvas.height);
+  g.fillStyle = $('#fg').value;
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) g.fillRect((c + quiet) * cell, (r + quiet) * cell, cell, cell);
+  if (cap) {
+    g.font = `700 ${fs}px "Space Grotesk", system-ui, sans-serif`;
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(cap, size / 2, size + capH / 2 - fs * .35, size * .9);
+  }
+  return { data, n };
+}
+
+function render() {
+  const c = $('#qr'), r = gambar(c, 640, false);
+  const kartu = $('.kartu');
+  kartu.querySelector('.err')?.remove();
+  c.hidden = !!r.err;
+  if (r.err) kartu.insertAdjacentHTML('afterbegin', `<p class="err">${r.err}</p>`);
+  $('#cap').textContent = r.err ? '' : $('#caption').value.trim();
+  kartu.style.background = $('#bgc').value;
+  $('#cap').style.color = $('#fg').value;
+  $('#isi').textContent = r.err ? '' : `Isi QR: ${r.data}`;
+  const lf = lum($('#fg').value), lb = lum($('#bgc').value), rasio = (Math.max(lf, lb) + .05) / (Math.min(lf, lb) + .05);
+  const w = $('#kontras');
+  w.textContent = rasio < 3 ? 'Warna QR dan latar terlalu mirip, QR bisa susah dipindai.' : (lf > lb ? 'QR terang di atas latar gelap tidak terbaca di semua aplikasi kamera.' : '');
+  w.hidden = !w.textContent;
+  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === tipe));
+  document.querySelectorAll('fieldset[data-t]').forEach(f => { f.hidden = f.dataset.t !== tipe; });
+  simpan();
+}
+
+const jadiBlob = () => new Promise((ok, no) => {
+  const c = document.createElement('canvas'), r = gambar(c, +$('#size').value, true);
+  if (r.err) { no(new Error(r.err)); return; }
+  c.toBlob(b => (b ? ok(b) : no(new Error('Gagal membuat gambar'))), 'image/png');
+});
+
+$('#unduh').addEventListener('click', async () => {
+  try {
+    const url = URL.createObjectURL(await jadiBlob());
+    const a = document.createElement('a');
+    a.href = url; a.download = 'qr-code.png';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    toast('Mengunduh qr-code.png');
+  } catch (e) { toast(e.message); }
+});
+$('#salin').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': jadiBlob() })]);
+    toast('Gambar QR tersalin. Tempel di chat atau dokumen.');
+  } catch (e) { toast('Browser ini belum bisa menyalin gambar. Pakai Unduh PNG.'); }
+});
+
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => { tipe = b.dataset.t; render(); }));
+$('#f').addEventListener('input', render);
+$('#f').addEventListener('change', render);
+$('#f').addEventListener('submit', e => e.preventDefault());
+render();
+if (document.fonts) document.fonts.ready.then(render);
+}
+</script>
+</body>
+</html>
