@@ -2,6 +2,8 @@
 
 Bikin QR code untuk link, Wi-Fi atau WhatsApp langsung di browser. Tidak ada data yang dikirim ke server.
 
+**Demo:** https://qr-code-two-gold.vercel.app (Vercel)
+
 ## Fitur
 - **Link atau teks**: website, Google Form, nomor rekening, teks bebas
 - **Wi-Fi**: tamu tinggal scan untuk tersambung (WPA/WEP/terbuka, jaringan tersembunyi)
